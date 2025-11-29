@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐰 得意英文動詞遊樂園 🎪</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', 'Microsoft JhengHei', sans-serif; }
+        body { background: linear-gradient(135deg, #ffafbd, #ffc3a0); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        h1 { color: #ff6b6b; font-size: 3em; text-shadow: 3px 3px 0 #fff; margin-bottom: 10px; }
+        .subtitle { color: #4ecdc4; font-size: 1.5em; text-shadow: 2px 2px 0 #fff; }
+        .search-box { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; text-align: center; }
+        #search { width: 80%; padding: 15px; border: 3px dashed #ffd93d; border-radius: 50px; font-size: 1.2em; outline: none; text-align: center; }
+        #search:focus { border-style: solid; border-color: #ff6b6b; }
+        .filters { display: flex; gap: 10px; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+        .filter-btn { padding: 8px 16px; border: none; border-radius: 25px; background: #6bcbef; color: white; cursor: pointer; transition: all 0.3s; }
+        .filter-btn:hover { transform: scale(1.1); background: #4ecdc4; }
+        .filter-btn.active { background: #ff6b6b; }
+        .verbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .verb-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); transition: all 0.3s ease; border: 5px solid transparent; position: relative; overflow: hidden; }
+        .verb-card:hover { transform: translateY(-10px) rotate(2deg); border-color: #ffd93d; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .verb-base { font-size: 2em; color: #ff6b6b; text-align: center; margin-bottom: 15px; font-weight: bold; }
+        .tense-item { padding: 8px; margin: 5px 0; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #4ecdc4; }
+        .tense-label { font-weight: bold; color: #2c3e50; display: inline-block; width: 100px; }
+        .emoji { font-size: 1.5em; margin-right: 10px; }
+        .card-header { display: flex; align-items: center; justify-content: center; margin-bottom: 15px; }
+        .level-badge { background: #ffd93d; color: #333; padding: 4px 12px; border-radius: 15px; font-size: 0.8em; margin-left: 10px; }
+        .irregular { background: #ff6b6b !important; color: white; }
+        .stats { text-align: center; color: #666; margin-top: 20px; font-size: 1.1em; }
+        @media (max-width: 768px) { .verbs-grid { grid-template-columns: 1fr; } h1 { font-size: 2em; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎪 得意英文動詞遊樂園 🎡</h1>
+            <div class="subtitle">📚 學動詞都可以好開心！ 🎉</div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="search" placeholder="🔍 搜尋動詞... (例如: eat, go, see)">
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="irregular">不規則動詞</button>
+                <button class="filter-btn" data-filter="regular">規則動詞</button>
+                <button class="filter-btn" data-filter="beginner">初級</button>
+                <button class="filter-btn" data-filter="intermediate">中級</button>
+            </div>
+        </div>
+        <div class="verbs-grid" id="verb-container"></div>
+        <div class="stats" id="stats"></div>
+    </div>
+
+    <script>
+        const verbs = [
+            { base: "be", past: "was/were", pastParticiple: "been", presentParticiple: "being", future: "will be", level: "beginner", irregular: true, emoji: "🌟" },
+            { base: "have", past: "had", pastParticiple: "had", presentParticiple: "having", future: "will have", level: "beginner", irregular: true, emoji: "💎" },
+            { base: "do", past: "did", pastParticiple: "done", presentParticiple: "doing", future: "will do", level: "beginner", irregular: true, emoji: "⚡" },
+            { base: "go", past: "went", pastParticiple: "gone", presentParticiple: "going", future: "will go", level: "beginner", irregular: true, emoji: "🚀" },
+            { base: "see", past: "saw", pastParticiple: "seen", presentParticiple: "seeing", future: "will see", level: "beginner", irregular: true, emoji: "👀" },
+            { base: "eat", past: "ate", pastParticiple: "eaten", presentParticiple: "eating", future: "will eat", level: "beginner", irregular: true, emoji: "🍎" },
+            { base: "drink", past: "drank", pastParticiple: "drunk", presentParticiple: "drinking", future: "will drink", level: "beginner", irregular: true, emoji: "🥤" },
+            { base: "play", past: "played", pastParticiple: "played", presentParticiple: "playing", future: "will play", level: "beginner", irregular: false, emoji: "🎮" },
+            { base: "study", past: "studied", pastParticiple: "studied", presentParticiple: "studying", future: "will study", level: "intermediate", irregular: false, emoji: "📖" },
+            { base: "understand", past: "understood", pastParticiple: "understood", presentParticiple: "understanding", future: "will understand", level: "intermediate", irregular: true, emoji: "💡" },
+            { base: "sing", past: "sang", pastParticiple: "sung", presentParticiple: "singing", future: "will sing", level: "intermediate", irregular: true, emoji: "🎤" },
+            { base: "dance", past: "danced", pastParticiple: "danced", presentParticiple: "dancing", future: "will dance", level: "intermediate", irregular: false, emoji: "💃" },
+            { base: "jump", past: "jumped", pastParticiple: "jumped", presentParticiple: "jumping", future: "will jump", level: "beginner", irregular: false, emoji: "🐰" },
+            { base: "fly", past: "flew", pastParticiple: "flown", presentParticiple: "flying", future: "will fly", level: "intermediate", irregular: true, emoji: "✈️" },
+            { base: "sleep", past: "slept", pastParticiple: "slept", presentParticiple: "sleeping", future: "will sleep", level: "beginner", irregular: true, emoji: "😴" },
+            { base: "run", past: "ran", pastParticiple: "run", presentParticiple: "running", future: "will run", level: "beginner", irregular: true, emoji: "🏃" }
+        ];
+
+        function renderVerbs(verbList = verbs) {
+            const container = document.getElementById('verb-container');
+            container.innerHTML = '';
+            verbList.forEach(verb => {
+                const card = document.createElement('div');
+                card.className = 'verb-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="emoji">${verb.emoji}</span>
+                        <div class="verb-base">${verb.base}</div>
+                        <span class="level-badge ${verb.level}">${verb.level === 'beginner' ? '初級' : '中級'}</span>
+                        ${verb.irregular ? '<span class="level-badge irregular">不規則</span>' : ''}
+                    </div>
+                    <div class="tense-item"><span class="tense-label">📝 原形:</span> ${verb.base}</div>
+                    <div class="tense-item"><span class="tense-label">🕒 過去式:</span> ${verb.past}</div>
+                    <div class="tense-item"><span class="tense-label">⭐ 過去分詞:</span> ${verb.pastParticiple}</div>
+                    <div class="tense-item"><span class="tense-label">🎯 現在分詞:</span> ${verb.presentParticiple}</div>
+                    <div class="tense-item"><span class="tense-label">🔮 將來時:</span> ${verb.future}</div>
+                `;
+                container.appendChild(card);
+            });
+            updateStats(verbList);
+        }
+
+        function updateStats(verbList) {
+            const stats = document.getElementById('stats');
+            const irregularCount = verbList.filter(v => v.irregular).length;
+            const regularCount = verbList.filter(v => !v.irregular).length;
+            stats.innerHTML = `🎊 顯示了 ${verbList.length} 個動詞 | 🔥 ${irregularCount} 個不規則動詞 | 📚 ${regularCount} 個規則動詞`;
+        }
+
+        document.getElementById('search').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+            let filteredVerbs = verbs.filter(verb => verb.base.toLowerCase().includes(searchTerm));
+            if (activeFilter !== 'all') {
+                filteredVerbs = filteredVerbs.filter(verb => {
+                    if (activeFilter === 'irregular') return verb.irregular;
+                    if (activeFilter === 'regular') return !verb.irregular;
+                    if (activeFilter === 'beginner') return verb.level === 'beginner';
+                    if (activeFilter === 'intermediate') return verb.level === 'intermediate';
+                    return true;
+                });
+            }
+            renderVerbs(filteredVerbs);
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('search').dispatchEvent(new Event('input'));
+            });
+        });
+
+        renderVerbs();
+    </script>
+</body>
+</html>
